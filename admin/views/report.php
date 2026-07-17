@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- included inside a class method, not global scope
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound,WordPress.WP.GlobalVariablesOverride.Prohibited -- included inside a class method, not global scope; $tabs/$title are local to the render callback, not real WP globals
 $severity_order = array( 'critical', 'high', 'medium', 'low', 'info' );
 $severity_label = array(
 	'critical' => __( 'Critical', 'shieldscope-site-security-scanner' ),
@@ -35,11 +35,11 @@ foreach ( $severity_order as $sev ) {
 
 foreach ( (array) $findings as $f ) {
 	$sev   = ( isset( $f['severity'] ) && isset( $tabs[ $f['severity'] ] ) )
-	         ? $f['severity'] : 'info';
+			? $f['severity'] : 'info';
 	$title = ( isset( $f['title'] ) && '' !== trim( (string) $f['title'] ) )
-	         ? trim( (string) $f['title'] )
-	         : __( 'Unknown issue', 'shieldscope-site-security-scanner' );
-	$tabs[ $sev ]['count']++;
+			? trim( (string) $f['title'] )
+			: __( 'Unknown issue', 'shieldscope-site-security-scanner' );
+	++$tabs[ $sev ]['count'];
 	$tabs[ $sev ]['groups'][ $title ][] = $f;
 }
 
@@ -119,13 +119,14 @@ foreach ( $severity_order as $sev ) {
 						<?php if ( empty( $tabs[ $sev ]['groups'] ) ) : ?>
 							<p class="description"><?php esc_html_e( 'No issues at this severity level.', 'shieldscope-site-security-scanner' ); ?></p>
 						<?php else : ?>
-							<?php foreach ( $tabs[ $sev ]['groups'] as $issue_title => $instances ) :
+							<?php
+							foreach ( $tabs[ $sev ]['groups'] as $issue_title => $instances ) :
 								$count       = count( $instances );
 								$first       = $instances[0];
 								$check_id    = isset( $first['check_id'] ) ? (string) $first['check_id'] : '';
 								$ctx         = ( ! empty( $first['context'] ) ) ? json_decode( $first['context'], true ) : array();
 								$plugin_name = ( is_array( $ctx ) && ! empty( $ctx['plugin_name'] ) ) ? (string) $ctx['plugin_name'] : '';
-							?>
+								?>
 								<details class="shieldscope-finding sev-<?php echo esc_attr( $sev ); ?>">
 									<summary>
 										<span class="shieldscope-finding-title"><?php echo esc_html( $issue_title ); ?></span>
@@ -137,13 +138,15 @@ foreach ( $severity_order as $sev ) {
 										<?php endif; ?>
 										<?php if ( $count > 1 ) : ?>
 											<span class="shieldscope-issue-badge">
-												<?php echo esc_html(
+												<?php
+												echo esc_html(
 													sprintf(
 														/* translators: %d: number of affected items */
 														_n( '%d instance', '%d instances', $count, 'shieldscope-site-security-scanner' ),
 														$count
 													)
-												); ?>
+												);
+												?>
 											</span>
 										<?php endif; ?>
 									</summary>

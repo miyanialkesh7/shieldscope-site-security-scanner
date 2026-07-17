@@ -82,7 +82,10 @@ class ShieldScope_Check_Core extends ShieldScope_Check_Base {
 				$this->check_rest_user_enum();
 				break;
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**

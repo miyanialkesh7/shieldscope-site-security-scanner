@@ -1,15 +1,15 @@
 === ShieldScope – Site Security Scanner ===
 
-Contributors: dhirenpatel22
+Contributors: dhirenpatel22, alkesh7
 Tags: security, scanner, malware, hardening, audit
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A thorough WordPress security scanner that checks your entire site for vulnerabilities and misconfigurations — without slowing it down.
+A read-only WordPress security scanner — core, plugins, themes, users, files, database and SSL — reporting by severity, without slowing your site.
 
 == Description ==
 
@@ -141,6 +141,13 @@ This plugin is designed to help website owners identify security risks on their 
 All scanning is performed locally on your own server. No scan data, site content, or personal information is stored externally or shared with any third party. For questions, please use the support forum.
 
 == Changelog ==
+
+= 1.3.2 =
+* Confirmed compatibility with WordPress 7.0.
+* Full codebase security audit against the WordPress Plugin Check (PCP) tool — no vulnerabilities found; escaping, sanitization, nonces, and capability checks were already correct throughout.
+* Code quality: fixed two mismatched sniff names in existing `phpcs:ignore` annotations that were silently not suppressing anything, and brought the entire codebase to a clean WordPress Coding Standards run (0 errors, 0 warnings).
+* Added missing PHPDoc summaries and tags throughout the codebase for better maintainability.
+* Expanded the plugin's short description for clarity in the plugin directory.
 
 = 1.3.1 =
 * Fixed: Corrected URL on settings admin page.

@@ -16,17 +16,29 @@ defined( 'ABSPATH' ) || exit;
  */
 class ShieldScope_Check_Components extends ShieldScope_Check_Base {
 
-	/** @return string */
+	/**
+	 * ID.
+	 *
+	 * @return string
+	 */
 	public function get_id() {
 		return 'components';
 	}
 
-	/** @return string */
+	/**
+	 * Label.
+	 *
+	 * @return string
+	 */
 	public function get_label() {
 		return __( 'Vulnerable & Outdated Components', 'shieldscope-site-security-scanner' );
 	}
 
-	/** @return array */
+	/**
+	 * Steps.
+	 *
+	 * @return array
+	 */
 	public function get_steps() {
 		return array(
 			'database_version',
@@ -58,7 +70,10 @@ class ShieldScope_Check_Components extends ShieldScope_Check_Base {
 				$this->check_http_to_https_redirect();
 				break;
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -106,7 +121,10 @@ class ShieldScope_Check_Components extends ShieldScope_Check_Base {
 					),
 					__( 'Upgrade to MariaDB 10.11 LTS or 11.x. Contact your hosting provider or upgrade via your database control panel.', 'shieldscope-site-security-scanner' ),
 					'database',
-					array( 'version' => $ver, 'engine' => 'MariaDB' )
+					array(
+						'version' => $ver,
+						'engine'  => 'MariaDB',
+					)
 				);
 			} else {
 				$this->finding(
@@ -119,7 +137,10 @@ class ShieldScope_Check_Components extends ShieldScope_Check_Base {
 					'',
 					'',
 					'database',
-					array( 'version' => $ver, 'engine' => 'MariaDB' )
+					array(
+						'version' => $ver,
+						'engine'  => 'MariaDB',
+					)
 				);
 			}
 		} else {
@@ -139,7 +160,10 @@ class ShieldScope_Check_Components extends ShieldScope_Check_Base {
 					),
 					__( 'Upgrade to MySQL 8.0 or 8.4 LTS. Contact your hosting provider.', 'shieldscope-site-security-scanner' ),
 					'database',
-					array( 'version' => $ver, 'engine' => 'MySQL' )
+					array(
+						'version' => $ver,
+						'engine'  => 'MySQL',
+					)
 				);
 			} else {
 				$this->finding(
@@ -152,7 +176,10 @@ class ShieldScope_Check_Components extends ShieldScope_Check_Base {
 					'',
 					'',
 					'database',
-					array( 'version' => $ver, 'engine' => 'MySQL' )
+					array(
+						'version' => $ver,
+						'engine'  => 'MySQL',
+					)
 				);
 			}
 		}
@@ -214,16 +241,16 @@ class ShieldScope_Check_Components extends ShieldScope_Check_Base {
 	 */
 	private function check_high_risk_plugins() {
 		$high_cve_history = array(
-			'contact-form-7/wp-contact-form-7.php'                            => 'Contact Form 7',
-			'woocommerce/woocommerce.php'                                      => 'WooCommerce',
-			'wp-fastest-cache/wpFastestCache.php'                             => 'WP Fastest Cache',
-			'duplicator/duplicator.php'                                        => 'Duplicator',
-			'all-in-one-wp-migration/all-in-one-wp-migration.php'             => 'All-in-One WP Migration',
-			'wp-file-manager/file_folder_manager.php'                         => 'File Manager',
+			'contact-form-7/wp-contact-form-7.php'    => 'Contact Form 7',
+			'woocommerce/woocommerce.php'             => 'WooCommerce',
+			'wp-fastest-cache/wpFastestCache.php'     => 'WP Fastest Cache',
+			'duplicator/duplicator.php'               => 'Duplicator',
+			'all-in-one-wp-migration/all-in-one-wp-migration.php' => 'All-in-One WP Migration',
+			'wp-file-manager/file_folder_manager.php' => 'File Manager',
 			'essential-addons-for-elementor-lite/essential_adons_elementor.php' => 'Essential Addons for Elementor',
-			'download-manager/download-manager.php'                           => 'WP Download Manager',
-			'newsletter/plugin.php'                                            => 'Newsletter',
-			'ninja-forms/ninja-forms.php'                                     => 'Ninja Forms',
+			'download-manager/download-manager.php'   => 'WP Download Manager',
+			'newsletter/plugin.php'                   => 'Newsletter',
+			'ninja-forms/ninja-forms.php'             => 'Ninja Forms',
 		);
 
 		$installed = get_plugins();

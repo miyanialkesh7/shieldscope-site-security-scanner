@@ -64,7 +64,10 @@ class ShieldScope_Check_Users extends ShieldScope_Check_Base {
 				$this->check_display_name_matches_login();
 				break;
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -179,7 +182,7 @@ class ShieldScope_Check_Users extends ShieldScope_Check_Base {
 	}
 
 	/**
-	 * display_name equals user_login (leaks username on the front end).
+	 * Check whether display_name equals user_login (leaks username on the front end).
 	 *
 	 * @return void
 	 */

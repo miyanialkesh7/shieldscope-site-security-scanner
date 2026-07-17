@@ -60,6 +60,7 @@ final class ShieldScope_Core {
 	/**
 	 * Prevent unserialization.
 	 *
+	 * @throws \Exception Always — singletons must never be unserialized.
 	 * @return void
 	 */
 	public function __wakeup() {

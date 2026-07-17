@@ -75,11 +75,14 @@ class ShieldScope_Check_Filesystem extends ShieldScope_Check_Base {
 				$this->check_sensitive_urls();
 				break;
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
-	 * wp-config.php file permission check.
+	 * Check wp-config.php file permissions.
 	 *
 	 * @return void
 	 */
@@ -118,14 +121,29 @@ class ShieldScope_Check_Filesystem extends ShieldScope_Check_Base {
 		$upload_basedir = isset( $upload_info['basedir'] ) && $upload_info['basedir'] ? $upload_info['basedir'] : '';
 
 		$targets = array(
-			ABSPATH              => array( 'max' => 0755, 'label' => 'WordPress root' ),
-			ABSPATH . 'wp-admin' => array( 'max' => 0755, 'label' => 'wp-admin' ),
-			SHIELDSCOPE_WP_CONTENT_DIR => array( 'max' => 0755, 'label' => 'wp-content' ),
+			ABSPATH                    => array(
+				'max'   => 0755,
+				'label' => 'WordPress root',
+			),
+			ABSPATH . 'wp-admin'       => array(
+				'max'   => 0755,
+				'label' => 'wp-admin',
+			),
+			SHIELDSCOPE_WP_CONTENT_DIR => array(
+				'max'   => 0755,
+				'label' => 'wp-content',
+			),
 		);
 		if ( $upload_basedir ) {
-			$targets[ $upload_basedir ] = array( 'max' => 0755, 'label' => 'uploads' );
+			$targets[ $upload_basedir ] = array(
+				'max'   => 0755,
+				'label' => 'uploads',
+			);
 		}
-		$targets[ SHIELDSCOPE_WP_PLUGINS_DIR ] = array( 'max' => 0755, 'label' => 'plugins' );
+		$targets[ SHIELDSCOPE_WP_PLUGINS_DIR ] = array(
+			'max'   => 0755,
+			'label' => 'plugins',
+		);
 
 		foreach ( $targets as $path => $info ) {
 			if ( ! is_dir( $path ) ) {
@@ -152,7 +170,7 @@ class ShieldScope_Check_Filesystem extends ShieldScope_Check_Base {
 	}
 
 	/**
-	 * readme.html exposed.
+	 * Check whether readme.html is publicly exposed.
 	 *
 	 * @return void
 	 */
@@ -189,11 +207,17 @@ class ShieldScope_Check_Filesystem extends ShieldScope_Check_Base {
 		$upload_dir = wp_get_upload_dir();
 		$root       = isset( $upload_dir['basedir'] ) ? $upload_dir['basedir'] : '';
 		if ( ! $root || ! is_dir( $root ) ) {
-			return array( 'continue' => false, 'cursor' => array() );
+			return array(
+				'continue' => false,
+				'cursor'   => array(),
+			);
 		}
 
 		if ( ! isset( $cursor['queue'] ) ) {
-			$cursor = array( 'queue' => array( $root ), 'checked' => 0 );
+			$cursor = array(
+				'queue'   => array( $root ),
+				'checked' => 0,
+			);
 		}
 
 		$budget = 200; // files per invocation.
@@ -205,7 +229,7 @@ class ShieldScope_Check_Filesystem extends ShieldScope_Check_Base {
 			if ( false === $handle ) {
 				continue;
 			}
-			while ( false !== ( $entry = readdir( $handle ) ) ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
+			while ( false !== ( $entry = readdir( $handle ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 				if ( '.' === $entry || '..' === $entry ) {
 					continue;
 				}
@@ -221,7 +245,7 @@ class ShieldScope_Check_Filesystem extends ShieldScope_Check_Base {
 						$full
 					);
 				}
-				$seen++;
+				++$seen;
 				if ( $seen >= $budget ) {
 					break;
 				}
@@ -453,9 +477,9 @@ class ShieldScope_Check_Filesystem extends ShieldScope_Check_Base {
 	 */
 	private function check_directory_listing_all() {
 		$dirs = array(
-			content_url( '/' )           => 'wp-content',
+			content_url( '/' )                          => 'wp-content',
 			plugins_url( '/', SHIELDSCOPE_PLUGIN_FILE ) => 'wp-content/plugins',
-			get_theme_root_uri() . '/'   => 'wp-content/themes',
+			get_theme_root_uri() . '/'                  => 'wp-content/themes',
 		);
 
 		foreach ( $dirs as $url => $label ) {

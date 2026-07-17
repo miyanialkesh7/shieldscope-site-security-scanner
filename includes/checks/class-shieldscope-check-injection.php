@@ -40,7 +40,7 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 	/**
 	 * Constructor.
 	 *
-	 * @param string       $scan_id Scan ID.
+	 * @param string             $scan_id Scan ID.
 	 * @param ShieldScope_Logger $logger  Logger.
 	 */
 	public function __construct( $scan_id, ShieldScope_Logger $logger ) {
@@ -51,17 +51,29 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 			: 2 * MB_IN_BYTES;
 	}
 
-	/** @return string */
+	/**
+	 * ID.
+	 *
+	 * @return string
+	 */
 	public function get_id() {
 		return 'injection';
 	}
 
-	/** @return string */
+	/**
+	 * Label.
+	 *
+	 * @return string
+	 */
 	public function get_label() {
 		return __( 'Injection Vulnerabilities', 'shieldscope-site-security-scanner' );
 	}
 
-	/** @return array */
+	/**
+	 * Steps.
+	 *
+	 * @return array
+	 */
 	public function get_steps() {
 		return array( 'scan_plugins', 'scan_themes', 'check_php_settings' );
 	}
@@ -83,7 +95,10 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 		if ( 'check_php_settings' === $step ) {
 			$this->check_php_settings();
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	// -----------------------------------------------------------------------
@@ -99,10 +114,16 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 	 */
 	private function scan_tree( $root, array $cursor ) {
 		if ( ! is_dir( $root ) ) {
-			return array( 'continue' => false, 'cursor' => array() );
+			return array(
+				'continue' => false,
+				'cursor'   => array(),
+			);
 		}
 		if ( empty( $cursor ) ) {
-			$cursor = array( 'queue' => array( $root ), 'checked' => 0 );
+			$cursor = array(
+				'queue'   => array( $root ),
+				'checked' => 0,
+			);
 		}
 
 		$files_per_call = 25;
@@ -114,7 +135,7 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 			if ( false === $handle ) {
 				continue;
 			}
-			while ( false !== ( $entry = readdir( $handle ) ) && $processed < $files_per_call ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
+			while ( false !== ( $entry = readdir( $handle ) ) && $processed < $files_per_call ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 				if ( '.' === $entry || '..' === $entry ) {
 					continue;
 				}
@@ -129,8 +150,8 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 					$cursor['queue'][] = $full;
 				} elseif ( preg_match( '/\.php$/i', $entry ) ) {
 					$this->scan_file( $full );
-					$processed++;
-					$cursor['checked']++;
+					++$processed;
+					++$cursor['checked'];
 				}
 			}
 			closedir( $handle );
@@ -446,9 +467,11 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 				);
 			}
 
+			// phpcs:disable Squiz.PHP.CommentedOutCode.Found -- the following describes the regex match behavior below it, not disabled code.
 			// XSS — echo of tainted variable without an escaping function.
 			// Allow: esc_html($var), esc_attr($var), esc_url($var), wp_kses($var,...), intval($var), absint($var).
 			// Detect: echo $var (bare), echo "$var", echo $var . "something".
+			// phpcs:enable Squiz.PHP.CommentedOutCode.Found
 			if ( preg_match( '/\becho\s+\$' . $v . '\b(?!\s*\))/i', $contents ) ) {
 				$this->finding(
 					ShieldScope_Logger::SEVERITY_HIGH,
@@ -507,6 +530,7 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 	private function extract_tainted_vars( $contents ) {
 		$tainted = array();
 
+		// phpcs:disable Squiz.PHP.CommentedOutCode.Found -- these are pattern-example comments documenting the regex below them, not disabled code.
 		$assignment_patterns = array(
 			// $var = $_POST['k'] / $var = $_GET['k'] etc.
 			'/\$(\w+)\s*=\s*\$_(?:GET|POST|REQUEST|COOKIE)\s*(?:\[[^\]]*\])?/i',
@@ -518,7 +542,7 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 			'/\$(\w+)\s*=\s*intval\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE)/i',
 			// $var = isset($_POST['k']) ? $_POST['k'] : 'default'
 			'/\$(\w+)\s*=\s*(?:isset\s*\(\s*)?\$_(?:GET|POST|REQUEST|COOKIE)\s*\[[^\]]*\]\s*\)?\s*\?/i',
-			// wp_parse_str( $_POST['q'], $output ) — $output becomes tainted
+			// wp_parse_str( $_POST['q'], $output ) — $output becomes tainted.
 			'/wp_parse_str\s*\([^,]*\$_(?:GET|POST|REQUEST|COOKIE)[^,]*,\s*\$(\w+)/i',
 			// $var = FrmAppHelper::get_param(...) — Formidable Forms pattern
 			// More broadly: any helper that contains "get_param" or "get_post_param"
@@ -526,6 +550,7 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 			// $var = filter_input(INPUT_POST/GET, ...)
 			'/\$(\w+)\s*=\s*filter_input\s*\(\s*INPUT_(?:POST|GET|REQUEST|COOKIE)/i',
 		);
+		// phpcs:enable Squiz.PHP.CommentedOutCode.Found
 
 		foreach ( $assignment_patterns as $pattern ) {
 			if ( preg_match_all( $pattern, $contents, $matches ) ) {
@@ -534,7 +559,7 @@ class ShieldScope_Check_Injection extends ShieldScope_Check_Base {
 		}
 
 		// Also track arrays that are populated with user input via []= or array_push.
-		// $arr[] = $_POST['key']  => taint $arr
+		// $arr[] = $_POST['key']  => taint $arr.
 		if ( preg_match_all( '/\$(\w+)\s*\[\s*[^\]]*\]\s*=\s*\$_(?:GET|POST|REQUEST|COOKIE)/i', $contents, $m ) ) {
 			$tainted = array_merge( $tainted, $m[1] );
 		}

@@ -161,11 +161,11 @@ class ShieldScope_Logger {
 	public function prune_old( $max_age_seconds ) {
 		global $wpdb;
 		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is a fixed plugin table name, not user input; sanitised via esc_sql().
-		$table   = esc_sql( self::table() );
-		$cutoff  = gmdate( 'Y-m-d H:i:s', time() - (int) $max_age_seconds );
+		$table  = esc_sql( self::table() );
+		$cutoff = gmdate( 'Y-m-d H:i:s', time() - (int) $max_age_seconds );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- $table is a fixed plugin table name escaped via esc_sql(); direct query required for plugin-managed table.
-		$sql = "DELETE FROM {$table} WHERE created_at < %s";
+		$sql    = "DELETE FROM {$table} WHERE created_at < %s";
 		$result = (int) $wpdb->query( $wpdb->prepare( $sql, $cutoff ) );
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		return $result;

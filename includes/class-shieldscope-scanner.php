@@ -138,7 +138,7 @@ class ShieldScope_Scanner {
 
 		// Purge any stale findings for unfinished scans (defensive).
 		$previous = $this->get_state();
-		if ( ! empty( $previous['scan_id'] ) && $previous['status'] !== self::STATUS_COMPLETED ) {
+		if ( ! empty( $previous['scan_id'] ) && self::STATUS_COMPLETED !== $previous['status'] ) {
 			$this->logger->clear_scan( $previous['scan_id'] );
 		}
 
@@ -217,13 +217,14 @@ class ShieldScope_Scanner {
 			return $state;
 		}
 
-		$classes = $this->get_check_classes();
+		$classes       = $this->get_check_classes();
+		$total_classes = count( $classes );
 		$this->throttle->start_chunk();
 
-		while ( $state['check_index'] < count( $classes ) && ! $this->throttle->should_yield() ) {
+		while ( $state['check_index'] < $total_classes && ! $this->throttle->should_yield() ) {
 			$cls = $classes[ $state['check_index'] ];
 			if ( ! class_exists( $cls ) ) {
-				$state['check_index']++;
+				++$state['check_index'];
 				$state['step_index'] = 0;
 				$state['cursor']     = array();
 				continue;
@@ -233,13 +234,13 @@ class ShieldScope_Scanner {
 			$steps = $check->get_steps();
 
 			if ( $state['step_index'] >= count( $steps ) ) {
-				$state['check_index']++;
+				++$state['check_index'];
 				$state['step_index'] = 0;
 				$state['cursor']     = array();
 				continue;
 			}
 
-			$step = $steps[ $state['step_index'] ];
+			$step                  = $steps[ $state['step_index'] ];
 			$state['last_message'] = sprintf(
 				/* translators: 1: check label, 2: step id */
 				__( 'Running %1$s → %2$s', 'shieldscope-site-security-scanner' ),
@@ -259,7 +260,10 @@ class ShieldScope_Scanner {
 					__( 'Check module error', 'shieldscope-site-security-scanner' ),
 					$e->getMessage()
 				);
-				$result = array( 'continue' => false, 'cursor' => array() );
+				$result = array(
+					'continue' => false,
+					'cursor'   => array(),
+				);
 			}
 			$elapsed = microtime( true ) - $started;
 
@@ -270,8 +274,8 @@ class ShieldScope_Scanner {
 				// Same step again with updated cursor; don't advance step counter.
 				$state['cursor'] = $cursor;
 			} else {
-				$state['step_index']++;
-				$state['cursor']   = array();
+				++$state['step_index'];
+				$state['cursor']     = array();
 				$state['done_steps'] = min( $state['total_steps'], $state['done_steps'] + 1 );
 			}
 

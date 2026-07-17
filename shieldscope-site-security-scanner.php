@@ -3,7 +3,7 @@
  * Plugin Name:       ShieldScope – Site Security Scanner
  * Plugin URI:        https://wordpress.org/plugins/shieldscope-site-security-scanner/
  * Description:       Comprehensive background security scanner for WordPress core, themes, plugins, filesystem, database, users and code patterns. CPU-throttled and non-blocking.
- * Version:           1.3.1
+ * Version:           1.3.2
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Dhiren Patel
@@ -26,7 +26,7 @@ if ( defined( 'SHIELDSCOPE_VERSION' ) ) {
 }
 
 // Plugin constants.
-define( 'SHIELDSCOPE_VERSION', '1.3.1' );
+define( 'SHIELDSCOPE_VERSION', '1.3.2' );
 define( 'SHIELDSCOPE_PLUGIN_FILE', __FILE__ );
 define( 'SHIELDSCOPE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SHIELDSCOPE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -36,23 +36,23 @@ define( 'SHIELDSCOPE_WP_CONTENT_DIR', WP_CONTENT_DIR );
 define( 'SHIELDSCOPE_MIN_CAP', 'manage_options' );
 define( 'SHIELDSCOPE_SLUG', 'shieldscope' );
 
-/**
- * PSR-4-style lightweight autoloader for ShieldScope_* classes.
- *
- * Maps class names like ShieldScope_Check_Core to includes/checks/class-shieldscope-check-core.php
- * or ShieldScope_Scanner to includes/class-shieldscope-scanner.php.
- *
- * @param string $class_name Fully-qualified class name.
- * @return void
- */
 if ( ! function_exists( 'shieldscope_autoload' ) ) {
+	/**
+	 * PSR-4-style lightweight autoloader for ShieldScope_* classes.
+	 *
+	 * Maps class names like ShieldScope_Check_Core to includes/checks/class-shieldscope-check-core.php
+	 * or ShieldScope_Scanner to includes/class-shieldscope-scanner.php.
+	 *
+	 * @param string $class_name Fully-qualified class name.
+	 * @return void
+	 */
 	function shieldscope_autoload( $class_name ) {
 		if ( strpos( $class_name, 'ShieldScope_' ) !== 0 ) {
 			return;
 		}
 
 		// Strip the 'ShieldScope_' prefix and rebuild filename.
-		// e.g. ShieldScope_Check_Core  → class-shieldscope-check-core.php
+		// e.g. ShieldScope_Check_Core  → class-shieldscope-check-core.php.
 		$without_prefix = substr( $class_name, strlen( 'ShieldScope_' ) );
 		$file_name      = 'class-shieldscope-' . strtolower( str_replace( '_', '-', $without_prefix ) ) . '.php';
 
