@@ -58,7 +58,10 @@ class ShieldScope_Check_Themes extends ShieldScope_Check_Base {
 				$this->check_default_theme_present();
 				break;
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -94,14 +97,17 @@ class ShieldScope_Check_Themes extends ShieldScope_Check_Base {
 	 * @return void
 	 */
 	private function check_inactive_themes() {
-		$active  = get_stylesheet();
-		$parent  = get_template();
-		$all     = wp_get_themes();
-		$keep    = array( $active => true, $parent => true );
-		$extra   = 0;
+		$active = get_stylesheet();
+		$parent = get_template();
+		$all    = wp_get_themes();
+		$keep   = array(
+			$active => true,
+			$parent => true,
+		);
+		$extra  = 0;
 		foreach ( $all as $slug => $theme ) {
 			if ( ! isset( $keep[ $slug ] ) ) {
-				$extra++;
+				++$extra;
 			}
 		}
 		if ( $extra > 1 ) {

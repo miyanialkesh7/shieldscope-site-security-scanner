@@ -64,9 +64,9 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 	/**
 	 * Steps.
 	 *
-	 * fetch   — pull the checksums JSON from api.wordpress.org
-	 * verify  — walk checksums, verify each file's md5 (resumable, batched)
-	 * extras  — walk wp-admin / wp-includes for files NOT in checksums
+	 * Fetch   — pull the checksums JSON from api.wordpress.org
+	 * Verify  — walk checksums, verify each file's md5 (resumable, batched)
+	 * Extras  — walk wp-admin / wp-includes for files NOT in checksums
 	 *
 	 * @return array
 	 */
@@ -85,7 +85,10 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 		switch ( $step ) {
 			case 'fetch':
 				$this->step_fetch();
-				return array( 'continue' => false, 'cursor' => array() );
+				return array(
+					'continue' => false,
+					'cursor'   => array(),
+				);
 
 			case 'verify':
 				return $this->step_verify( $cursor );
@@ -93,7 +96,10 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 			case 'extras':
 				return $this->step_extras( $cursor );
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -210,7 +216,10 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 		$cached = get_transient( self::CHECKSUMS_TRANSIENT );
 		if ( ! is_array( $cached ) || empty( $cached['checksums'] ) ) {
 			// No checksums available (fetch step failed). Nothing to verify.
-			return array( 'continue' => false, 'cursor' => array() );
+			return array(
+				'continue' => false,
+				'cursor'   => array(),
+			);
 		}
 		$checksums = $cached['checksums'];
 
@@ -219,7 +228,7 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 			$skip_prefixes = array(
 				'wp-content/', // User content — owned by the user, not core.
 			);
-			$skip_paths = array(
+			$skip_paths    = array(
 				'wp-config-sample.php',
 				'readme.html',
 				'license.txt',
@@ -259,7 +268,7 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 
 			if ( ! file_exists( $full ) ) {
 				// Core file is missing — unusual; worth noting.
-				$cursor['missing']++;
+				++$cursor['missing'];
 				$this->finding(
 					ShieldScope_Logger::SEVERITY_MEDIUM,
 					__( 'Missing WordPress core file', 'shieldscope-site-security-scanner' ),
@@ -271,18 +280,18 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 					__( 'Go to Dashboard → Updates and click "Re-install now" — this re-downloads all core files without touching your content, plugins, or wp-config.php. Alternatively, download the matching WordPress version from wordpress.org/download/releases and upload just the missing file via FTP.', 'shieldscope-site-security-scanner' ),
 					$path
 				);
-				$seen++;
+				++$seen;
 				continue;
 			}
 
 			if ( ! is_readable( $full ) ) {
-				$seen++;
+				++$seen;
 				continue;
 			}
 
 			$actual = md5_file( $full );
 			if ( false !== $actual && $actual !== $expected ) {
-				$cursor['bad']++;
+				++$cursor['bad'];
 				$this->finding(
 					ShieldScope_Logger::SEVERITY_HIGH,
 					__( 'Modified WordPress core file', 'shieldscope-site-security-scanner' ),
@@ -301,15 +310,21 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 					)
 				);
 			}
-			$seen++;
+			++$seen;
 		}
 
 		// More files left? Ask the scanner to call us again with the cursor.
 		if ( ! empty( $cursor['keys'] ) ) {
-			return array( 'continue' => true, 'cursor' => $cursor );
+			return array(
+				'continue' => true,
+				'cursor'   => $cursor,
+			);
 		}
 
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -337,15 +352,20 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 	private function step_extras( array $cursor ) {
 		$cached = get_transient( self::CHECKSUMS_TRANSIENT );
 		if ( ! is_array( $cached ) || empty( $cached['checksums'] ) ) {
-			return array( 'continue' => false, 'cursor' => array() );
+			return array(
+				'continue' => false,
+				'cursor'   => array(),
+			);
 		}
 
 		if ( ! isset( $cursor['dirs'] ) ) {
 			$cursor = array(
-				'dirs'  => array_values( array_filter(
-					array( ABSPATH . 'wp-admin', ABSPATH . 'wp-includes' ),
-					'is_dir'
-				) ),
+				'dirs'  => array_values(
+					array_filter(
+						array( ABSPATH . 'wp-admin', ABSPATH . 'wp-includes' ),
+						'is_dir'
+					)
+				),
 				'files' => array(),
 				'known' => $cached['checksums'], // path => md5 map.
 				'seen'  => 0,
@@ -379,7 +399,7 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 						);
 					}
 				}
-				$seen++;
+				++$seen;
 				continue;
 			}
 
@@ -411,9 +431,15 @@ class ShieldScope_Check_Core_Integrity extends ShieldScope_Check_Base {
 		$cursor['seen'] = (int) $cursor['seen'] + $seen;
 
 		if ( ! empty( $cursor['dirs'] ) || ! empty( $cursor['files'] ) ) {
-			return array( 'continue' => true, 'cursor' => $cursor );
+			return array(
+				'continue' => true,
+				'cursor'   => $cursor,
+			);
 		}
 
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 }

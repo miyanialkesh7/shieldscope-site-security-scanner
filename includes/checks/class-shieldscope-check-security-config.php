@@ -16,17 +16,29 @@ defined( 'ABSPATH' ) || exit;
  */
 class ShieldScope_Check_Security_Config extends ShieldScope_Check_Base {
 
-	/** @return string */
+	/**
+	 * ID.
+	 *
+	 * @return string
+	 */
 	public function get_id() {
 		return 'security_config';
 	}
 
-	/** @return string */
+	/**
+	 * Label.
+	 *
+	 * @return string
+	 */
 	public function get_label() {
 		return __( 'Security Misconfiguration', 'shieldscope-site-security-scanner' );
 	}
 
-	/** @return array */
+	/**
+	 * Steps.
+	 *
+	 * @return array
+	 */
 	public function get_steps() {
 		return array(
 			'php_version',
@@ -66,7 +78,10 @@ class ShieldScope_Check_Security_Config extends ShieldScope_Check_Base {
 				$this->check_php_dangerous_functions();
 				break;
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -93,7 +108,10 @@ class ShieldScope_Check_Security_Config extends ShieldScope_Check_Base {
 				),
 				__( 'Upgrade to PHP 8.3 via your hosting control panel — look for "PHP Version" or "PHP Selector" under Software or Domain settings (cPanel, Plesk, or your managed host\'s dashboard). Always test on a staging copy first to check plugin compatibility.', 'shieldscope-site-security-scanner' ),
 				'php.ini',
-				array( 'php_version' => $version, 'minimum_recommended' => '8.3' )
+				array(
+					'php_version'         => $version,
+					'minimum_recommended' => '8.3',
+				)
 			);
 			return;
 		}
@@ -221,37 +239,37 @@ class ShieldScope_Check_Security_Config extends ShieldScope_Check_Base {
 		$base = trailingslashit( home_url() );
 
 		$files = array(
-			'wp-config-sample.php'   => array(
+			'wp-config-sample.php' => array(
 				'severity' => ShieldScope_Logger::SEVERITY_MEDIUM,
 				'title'    => __( 'wp-config-sample.php is publicly accessible', 'shieldscope-site-security-scanner' ),
 				'desc'     => __( 'The sample config file is readable via HTTP. While it contains no real credentials it confirms WordPress is installed and reveals config structure to attackers.', 'shieldscope-site-security-scanner' ),
 				'rec'      => __( 'Delete wp-config-sample.php from the server.', 'shieldscope-site-security-scanner' ),
 			),
-			'.env'                   => array(
+			'.env'                 => array(
 				'severity' => ShieldScope_Logger::SEVERITY_CRITICAL,
 				'title'    => __( '.env file is publicly accessible', 'shieldscope-site-security-scanner' ),
 				'desc'     => __( 'A .env file responded with HTTP 200. These files typically contain database credentials, API keys, and other secrets.', 'shieldscope-site-security-scanner' ),
 				'rec'      => __( 'Move .env above the webroot or add a deny rule in your webserver config to block access to .env files.', 'shieldscope-site-security-scanner' ),
 			),
-			'.git/config'            => array(
+			'.git/config'          => array(
 				'severity' => ShieldScope_Logger::SEVERITY_HIGH,
 				'title'    => __( '.git/config is publicly accessible', 'shieldscope-site-security-scanner' ),
 				'desc'     => __( 'The git repository configuration is publicly readable. This exposes repository metadata and may allow full source code download.', 'shieldscope-site-security-scanner' ),
 				'rec'      => __( 'Block access to the .git directory at the webserver level (deny all .git paths).', 'shieldscope-site-security-scanner' ),
 			),
-			'wp-content/debug.log'   => array(
+			'wp-content/debug.log' => array(
 				'severity' => ShieldScope_Logger::SEVERITY_MEDIUM,
 				'title'    => __( 'WordPress debug.log is publicly accessible', 'shieldscope-site-security-scanner' ),
 				'desc'     => __( 'The debug.log file is readable via HTTP and may contain stack traces, file paths, database errors, and user data.', 'shieldscope-site-security-scanner' ),
 				'rec'      => __( 'Block access to debug.log via the webserver or move WP_DEBUG_LOG path outside the webroot.', 'shieldscope-site-security-scanner' ),
 			),
-			'phpinfo.php'            => array(
+			'phpinfo.php'          => array(
 				'severity' => ShieldScope_Logger::SEVERITY_HIGH,
 				'title'    => __( 'phpinfo.php is publicly accessible', 'shieldscope-site-security-scanner' ),
 				'desc'     => __( 'A phpinfo() file was found. It discloses PHP configuration, loaded extensions, environment variables, and server internals to any visitor.', 'shieldscope-site-security-scanner' ),
 				'rec'      => __( 'Delete phpinfo.php immediately.', 'shieldscope-site-security-scanner' ),
 			),
-			'info.php'               => array(
+			'info.php'             => array(
 				'severity' => ShieldScope_Logger::SEVERITY_HIGH,
 				'title'    => __( 'info.php is publicly accessible (possible phpinfo)', 'shieldscope-site-security-scanner' ),
 				'desc'     => __( 'A PHP file at info.php was found. If it calls phpinfo(), it discloses sensitive server configuration to any visitor.', 'shieldscope-site-security-scanner' ),
@@ -299,7 +317,7 @@ class ShieldScope_Check_Security_Config extends ShieldScope_Check_Base {
 			$this->finding(
 				ShieldScope_Logger::SEVERITY_LOW,
 				__( 'WP-Cron fires on page load (default behaviour)', 'shieldscope-site-security-scanner' ),
-				__( "WP-Cron is triggered on every visitor request. On high-traffic or heavily-attacked sites this wastes resources and can amplify the impact of a request flood.", 'shieldscope-site-security-scanner' ),
+				__( 'WP-Cron is triggered on every visitor request. On high-traffic or heavily-attacked sites this wastes resources and can amplify the impact of a request flood.', 'shieldscope-site-security-scanner' ),
 				__( "Add define( 'DISABLE_WP_CRON', true ); to wp-config.php and schedule a real server cron job to call wp-cron.php every 5–15 minutes.", 'shieldscope-site-security-scanner' ),
 				'wp-config.php'
 			);
@@ -373,7 +391,7 @@ class ShieldScope_Check_Security_Config extends ShieldScope_Check_Base {
 					__( 'The following PHP functions are callable: %s. If a plugin or theme has a code injection bug, these can be used for OS command execution.', 'shieldscope-site-security-scanner' ),
 					implode( ', ', $not_disabled )
 				),
-					__( 'Add to php.ini: disable_functions = exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec. If you cannot edit php.ini directly, create a .user.ini file in your WordPress root with the same line, or ask your host to apply it at the server level.', 'shieldscope-site-security-scanner' ),
+				__( 'Add to php.ini: disable_functions = exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec. If you cannot edit php.ini directly, create a .user.ini file in your WordPress root with the same line, or ask your host to apply it at the server level.', 'shieldscope-site-security-scanner' ),
 				'php.ini',
 				array( 'available_functions' => $not_disabled )
 			);

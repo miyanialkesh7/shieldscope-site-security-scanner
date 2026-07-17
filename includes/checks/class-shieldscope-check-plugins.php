@@ -65,7 +65,10 @@ class ShieldScope_Check_Plugins extends ShieldScope_Check_Base {
 				$this->check_abandoned();
 				break;
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**

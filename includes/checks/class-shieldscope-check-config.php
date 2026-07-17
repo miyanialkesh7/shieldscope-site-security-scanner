@@ -67,7 +67,10 @@ class ShieldScope_Check_Config extends ShieldScope_Check_Base {
 				$this->check_asset_version_params();
 				break;
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -253,7 +256,8 @@ class ShieldScope_Check_Config extends ShieldScope_Check_Base {
 
 		$body = wp_remote_retrieve_body( $response );
 
-		// WordPress outputs <generator>https://wordpress.org/?v=6.x.x</generator>
+		// WordPress outputs <generator>https://wordpress.org/?v=6.x.x</generator>.
+		// phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- matches the literal lowercase "wordpress.org" domain in RSS/XML markup, not prose text.
 		if ( $body && preg_match( '/<generator>[^<]*wordpress\.org[^<]*\?v=[\d.]+[^<]*<\/generator>/i', $body ) ) {
 			$this->finding(
 				ShieldScope_Logger::SEVERITY_LOW,
@@ -324,7 +328,7 @@ class ShieldScope_Check_Config extends ShieldScope_Check_Base {
 			'ithemes-security-pro/ithemes-security-pro.php',
 			'better-wp-security/better-wp-security.php',
 		);
-		$active = (array) get_option( 'active_plugins', array() );
+		$active           = (array) get_option( 'active_plugins', array() );
 		foreach ( $known_throttlers as $p ) {
 			if ( in_array( $p, $active, true ) ) {
 				return;

@@ -32,7 +32,7 @@ class ShieldScope_Check_Code_Patterns extends ShieldScope_Check_Base {
 	/**
 	 * Constructor — reads max file size from settings.
 	 *
-	 * @param string       $scan_id Scan ID.
+	 * @param string             $scan_id Scan ID.
 	 * @param ShieldScope_Logger $logger  Logger.
 	 */
 	public function __construct( $scan_id, ShieldScope_Logger $logger ) {
@@ -84,7 +84,10 @@ class ShieldScope_Check_Code_Patterns extends ShieldScope_Check_Base {
 		if ( 'scan_themes' === $step ) {
 			return $this->scan_tree( get_theme_root(), 'theme', $cursor );
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -97,10 +100,16 @@ class ShieldScope_Check_Code_Patterns extends ShieldScope_Check_Base {
 	 */
 	private function scan_tree( $root, $type, array $cursor ) {
 		if ( ! is_dir( $root ) ) {
-			return array( 'continue' => false, 'cursor' => array() );
+			return array(
+				'continue' => false,
+				'cursor'   => array(),
+			);
 		}
 		if ( empty( $cursor ) ) {
-			$cursor = array( 'queue' => array( $root ), 'checked' => 0 );
+			$cursor = array(
+				'queue'   => array( $root ),
+				'checked' => 0,
+			);
 		}
 
 		$files_per_call = 25;
@@ -112,7 +121,7 @@ class ShieldScope_Check_Code_Patterns extends ShieldScope_Check_Base {
 			if ( false === $handle ) {
 				continue;
 			}
-			while ( false !== ( $entry = readdir( $handle ) ) && $processed < $files_per_call ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
+			while ( false !== ( $entry = readdir( $handle ) ) && $processed < $files_per_call ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 				if ( '.' === $entry || '..' === $entry ) {
 					continue;
 				}
@@ -129,8 +138,8 @@ class ShieldScope_Check_Code_Patterns extends ShieldScope_Check_Base {
 					$cursor['queue'][] = $full;
 				} elseif ( preg_match( '/\.php$/i', $entry ) ) {
 					$this->scan_file( $full, $type );
-					$processed++;
-					$cursor['checked']++;
+					++$processed;
+					++$cursor['checked'];
 				}
 			}
 			closedir( $handle );
@@ -200,20 +209,20 @@ class ShieldScope_Check_Code_Patterns extends ShieldScope_Check_Base {
 		// Kept here for reference only — do not restore without a tighter heuristic.
 		//
 		// if (
-		//     false !== strpos( $type, 'plugin' ) &&
-		//     false === stripos( $contents, 'ABSPATH' ) &&
-		//     false === stripos( $contents, 'WPINC' ) &&
-		//     preg_match( '/<\?php/', $contents ) &&
-		//     preg_match( '/\b(?:function|class)\s+\w/i', $contents )
+		// false !== strpos( $type, 'plugin' ) &&
+		// false === stripos( $contents, 'ABSPATH' ) &&
+		// false === stripos( $contents, 'WPINC' ) &&
+		// preg_match( '/<\?php/', $contents ) &&
+		// preg_match( '/\b(?:function|class)\s+\w/i', $contents )
 		// ) {
-		//     $this->finding(
-		//         ShieldScope_Logger::SEVERITY_LOW,
-		//         __( 'PHP file without direct-access guard', 'shieldscope-site-security-scanner' ),
-		//         __( "This file does not check for ABSPATH. ...", 'shieldscope-site-security-scanner' ),
-		//         __( "Add at the top: if ( ! defined( 'ABSPATH' ) ) { exit; }", 'shieldscope-site-security-scanner' ),
-		//         $path
-		//     );
-		// }
+		// $this->finding(
+		// ShieldScope_Logger::SEVERITY_LOW,
+		// __( 'PHP file without direct-access guard', 'shieldscope-site-security-scanner' ),
+		// __( "This file does not check for ABSPATH. ...", 'shieldscope-site-security-scanner' ),
+		// __( "Add at the top: if ( ! defined( 'ABSPATH' ) ) { exit; }", 'shieldscope-site-security-scanner' ),
+		// $path
+		// );
+		// }.
 
 		// Heuristic: raw $wpdb->query with string concatenation of superglobals.
 		if ( preg_match( '/\$wpdb\s*->\s*(?:query|get_(?:row|results|var|col))\s*\(\s*["\'][^"\']*\$_(?:GET|POST|REQUEST|COOKIE)/i', $contents ) ) {

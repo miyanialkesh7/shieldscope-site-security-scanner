@@ -17,9 +17,9 @@ defined( 'ABSPATH' ) || exit;
 	</p>
 
 	<div id="shieldscope-scan-panel"
-		 data-status="<?php echo esc_attr( $state['status'] ); ?>"
-		 data-progress="<?php echo esc_attr( (int) ( ! empty( $state['total_steps'] ) ? floor( ( $state['done_steps'] * 100 ) / $state['total_steps'] ) : 0 ) ); ?>"
-		 data-scan-id="<?php echo esc_attr( $state['scan_id'] ); ?>">
+		data-status="<?php echo esc_attr( $state['status'] ); ?>"
+		data-progress="<?php echo esc_attr( (int) ( ! empty( $state['total_steps'] ) ? floor( ( $state['done_steps'] * 100 ) / $state['total_steps'] ) : 0 ) ); ?>"
+		data-scan-id="<?php echo esc_attr( $state['scan_id'] ); ?>">
 
 		<div id="shieldscope-blur-banner" class="shieldscope-blur-banner" role="status" aria-live="polite" hidden>
 			<span class="shieldscope-blur-icon" aria-hidden="true">👋</span>

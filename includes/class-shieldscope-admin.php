@@ -106,25 +106,25 @@ class ShieldScope_Admin {
 			'shieldscope-admin',
 			'ShieldScope',
 			array(
-				'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
-				'nonce'         => wp_create_nonce( 'shieldscope_scan' ),
-				'pauseOnBlur'   => ! empty( $settings['pause_on_blur'] ),
-				'tickInterval'  => 1500, // ms between chunk requests when running.
-				'pollInterval'  => 5000, // ms while paused.
-				'i18n'          => array(
-					'starting'     => __( 'Starting scan…', 'shieldscope-site-security-scanner' ),
-					'paused'       => __( 'Paused (tab not focused). Return to this tab to resume.', 'shieldscope-site-security-scanner' ),
-					'resumed'      => __( 'Resumed. Scanning again.', 'shieldscope-site-security-scanner' ),
-					'finished'     => __( 'Scan complete.', 'shieldscope-site-security-scanner' ),
-					'aborted'      => __( 'Scan aborted.', 'shieldscope-site-security-scanner' ),
-					'leaveWarn'    => __( "Hey, the scan is still running! If you close this tab it'll pause — but don't worry, it'll pick up right where it left off when you come back.", 'shieldscope-site-security-scanner' ),
-					'error'        => __( 'Network error. Retrying…', 'shieldscope-site-security-scanner' ),
+				'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+				'nonce'        => wp_create_nonce( 'shieldscope_scan' ),
+				'pauseOnBlur'  => ! empty( $settings['pause_on_blur'] ),
+				'tickInterval' => 1500, // ms between chunk requests when running.
+				'pollInterval' => 5000, // ms while paused.
+				'i18n'         => array(
+					'starting'    => __( 'Starting scan…', 'shieldscope-site-security-scanner' ),
+					'paused'      => __( 'Paused (tab not focused). Return to this tab to resume.', 'shieldscope-site-security-scanner' ),
+					'resumed'     => __( 'Resumed. Scanning again.', 'shieldscope-site-security-scanner' ),
+					'finished'    => __( 'Scan complete.', 'shieldscope-site-security-scanner' ),
+					'aborted'     => __( 'Scan aborted.', 'shieldscope-site-security-scanner' ),
+					'leaveWarn'   => __( "Hey, the scan is still running! If you close this tab it'll pause — but don't worry, it'll pick up right where it left off when you come back.", 'shieldscope-site-security-scanner' ),
+					'error'       => __( 'Network error. Retrying…', 'shieldscope-site-security-scanner' ),
 					// Funny / friendly banner copy for tab blur.
-					'blurTitle'    => __( '👋 Pssst — scan paused!', 'shieldscope-site-security-scanner' ),
-					'blurBody'     => __( "We noticed you wandered off to another tab, so we politely paused the scan. Your server says thank you. Come back whenever — we'll pick up right where we left off.", 'shieldscope-site-security-scanner' ),
-					'titleActive'  => __( '🛡️ Scanning… — Security Scan', 'shieldscope-site-security-scanner' ),
-					'titlePaused'  => __( '⏸ Scan paused — come back!', 'shieldscope-site-security-scanner' ),
-					'titleDone'    => __( '✅ Scan complete — Security Scan', 'shieldscope-site-security-scanner' ),
+					'blurTitle'   => __( '👋 Pssst — scan paused!', 'shieldscope-site-security-scanner' ),
+					'blurBody'    => __( "We noticed you wandered off to another tab, so we politely paused the scan. Your server says thank you. Come back whenever — we'll pick up right where we left off.", 'shieldscope-site-security-scanner' ),
+					'titleActive' => __( '🛡️ Scanning… — Security Scan', 'shieldscope-site-security-scanner' ),
+					'titlePaused' => __( '⏸ Scan paused — come back!', 'shieldscope-site-security-scanner' ),
+					'titleDone'   => __( '✅ Scan complete — Security Scan', 'shieldscope-site-security-scanner' ),
 				),
 			)
 		);
@@ -169,10 +169,10 @@ class ShieldScope_Admin {
 		if ( ! current_user_can( SHIELDSCOPE_MIN_CAP ) ) {
 			wp_die( esc_html__( 'Insufficient permissions.', 'shieldscope-site-security-scanner' ) );
 		}
-		$logger      = new ShieldScope_Logger();
-		$last_scan   = get_option( 'shieldscope_last_scan', '' );
-		$findings    = $last_scan ? $logger->get_findings( $last_scan ) : array();
-		$summary     = $last_scan ? $logger->get_summary( $last_scan ) : array();
+		$logger    = new ShieldScope_Logger();
+		$last_scan = get_option( 'shieldscope_last_scan', '' );
+		$findings  = $last_scan ? $logger->get_findings( $last_scan ) : array();
+		$summary   = $last_scan ? $logger->get_summary( $last_scan ) : array();
 		include SHIELDSCOPE_PLUGIN_DIR . 'admin/views/report.php';
 		$this->render_disclaimer();
 	}
@@ -237,8 +237,8 @@ class ShieldScope_Admin {
 
 		// WPScan API key — preserve existing value if the field was submitted blank
 		// (browser password fields submit empty when not changed by user).
-		$existing     = (array) get_option( 'shieldscope_settings', array() );
-		$wpscan_key   = isset( $raw['wpscan_api_key'] ) ? sanitize_text_field( $raw['wpscan_api_key'] ) : '';
+		$existing   = (array) get_option( 'shieldscope_settings', array() );
+		$wpscan_key = isset( $raw['wpscan_api_key'] ) ? sanitize_text_field( $raw['wpscan_api_key'] ) : '';
 		if ( '' === $wpscan_key && ! empty( $existing['wpscan_api_key'] ) ) {
 			$wpscan_key = $existing['wpscan_api_key'];
 		}

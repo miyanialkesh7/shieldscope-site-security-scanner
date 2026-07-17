@@ -61,7 +61,12 @@ $shieldscope_clean_site = function ( $db, $prefix ) use ( $shieldscope_options )
 };
 
 if ( is_multisite() ) {
-	$shieldscope_sites = get_sites( array( 'number' => 0, 'fields' => 'ids' ) );
+	$shieldscope_sites = get_sites(
+		array(
+			'number' => 0,
+			'fields' => 'ids',
+		)
+	);
 	foreach ( $shieldscope_sites as $shieldscope_site_id ) {
 		switch_to_blog( $shieldscope_site_id );
 		$shieldscope_clean_site( $wpdb, $wpdb->prefix );

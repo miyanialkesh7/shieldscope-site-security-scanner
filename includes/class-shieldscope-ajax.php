@@ -128,7 +128,7 @@ class ShieldScope_Ajax {
 	/**
 	 * Build the response body.
 	 *
-	 * @param array         $state   Scan state.
+	 * @param array               $state   Scan state.
 	 * @param ShieldScope_Scanner $scanner Scanner.
 	 * @return array
 	 */
@@ -137,13 +137,13 @@ class ShieldScope_Ajax {
 		$summary = ! empty( $state['scan_id'] ) ? $logger->get_summary( $state['scan_id'] ) : array();
 
 		return array(
-			'status'       => $state['status'],
-			'progress'     => $scanner->get_progress( $state ),
-			'done_steps'   => (int) $state['done_steps'],
-			'total_steps'  => (int) $state['total_steps'],
-			'message'      => (string) $state['last_message'],
-			'scan_id'      => (string) $state['scan_id'],
-			'summary'      => $summary,
+			'status'      => $state['status'],
+			'progress'    => $scanner->get_progress( $state ),
+			'done_steps'  => (int) $state['done_steps'],
+			'total_steps' => (int) $state['total_steps'],
+			'message'     => (string) $state['last_message'],
+			'scan_id'     => (string) $state['scan_id'],
+			'summary'     => $summary,
 		);
 	}
 }

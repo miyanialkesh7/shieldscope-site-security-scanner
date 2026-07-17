@@ -42,7 +42,7 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 	/**
 	 * Constructor.
 	 *
-	 * @param string       $scan_id Scan ID.
+	 * @param string             $scan_id Scan ID.
 	 * @param ShieldScope_Logger $logger  Logger.
 	 */
 	public function __construct( $scan_id, ShieldScope_Logger $logger ) {
@@ -50,17 +50,29 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 		$this->settings = (array) get_option( 'shieldscope_settings', array() );
 	}
 
-	/** @return string */
+	/**
+	 * ID.
+	 *
+	 * @return string
+	 */
 	public function get_id() {
 		return 'vuln_db';
 	}
 
-	/** @return string */
+	/**
+	 * Label.
+	 *
+	 * @return string
+	 */
 	public function get_label() {
 		return __( 'Vulnerability Database', 'shieldscope-site-security-scanner' );
 	}
 
-	/** @return array */
+	/**
+	 * Steps.
+	 *
+	 * @return array
+	 */
 	public function get_steps() {
 		return array( 'check_plugins', 'check_themes' );
 	}
@@ -78,7 +90,10 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 		} elseif ( 'check_themes' === $step ) {
 			$this->check_themes();
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	// -----------------------------------------------------------------------
@@ -260,11 +275,11 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				$rec,
 				$target,
 				array(
-					'vuln_title'  => $vuln_title,
-					'fixed_in'    => $fixed_in,
-					'cves'        => $cve_ids,
-					'installed'   => $version,
-					'source'      => 'wpscan',
+					'vuln_title' => $vuln_title,
+					'fixed_in'   => $fixed_in,
+					'cves'       => $cve_ids,
+					'installed'  => $version,
+					'source'     => 'wpscan',
 				)
 			);
 		}
@@ -349,11 +364,11 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 				$target,
 				array(
-					'vuln_type'  => $vuln['type'],
-					'cve'        => $vuln['cve'] ?? '',
-					'installed'  => $version,
-					'fixed_in'   => $vuln['fixed_in'],
-					'source'     => 'built-in',
+					'vuln_type' => $vuln['type'],
+					'cve'       => $vuln['cve'] ?? '',
+					'installed' => $version,
+					'fixed_in'  => $vuln['fixed_in'],
+					'source'    => 'built-in',
 				)
 			);
 		}
@@ -369,8 +384,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 	private function get_built_in_vuln_db() {
 		return array(
 
-			// Formidable Forms — PHP Object Injection (unauthenticated)
-			'formidable' => array(
+			// Formidable Forms — PHP Object Injection (unauthenticated).
+			'formidable'                          => array(
 				array(
 					'type'     => __( 'Unauthenticated PHP Object Injection', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2023-3681',
@@ -385,8 +400,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// Elementor — Authenticated RCE / Stored XSS
-			'elementor'  => array(
+			// Elementor — Authenticated RCE / Stored XSS.
+			'elementor'                           => array(
 				array(
 					'type'     => __( 'Authenticated Remote Code Execution', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2022-29455',
@@ -395,8 +410,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// WooCommerce — SQL Injection / unauthenticated arbitrary options
-			'woocommerce' => array(
+			// WooCommerce — SQL Injection / unauthenticated arbitrary options.
+			'woocommerce'                         => array(
 				array(
 					'type'     => __( 'SQL Injection (unauthenticated)', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2023-28121',
@@ -411,8 +426,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// Contact Form 7 — Unrestricted File Upload
-			'contact-form-7' => array(
+			// Contact Form 7 — Unrestricted File Upload.
+			'contact-form-7'                      => array(
 				array(
 					'type'     => __( 'Unrestricted File Upload leading to RCE', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2020-35489',
@@ -421,8 +436,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// Duplicator — Unauthenticated Arbitrary File Read
-			'duplicator' => array(
+			// Duplicator — Unauthenticated Arbitrary File Read.
+			'duplicator'                          => array(
 				array(
 					'type'     => __( 'Unauthenticated Arbitrary File Read', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2020-11738',
@@ -431,8 +446,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// File Manager (wp-file-manager) — Unauthenticated RCE
-			'wp-file-manager' => array(
+			// File Manager (wp-file-manager) — Unauthenticated RCE.
+			'wp-file-manager'                     => array(
 				array(
 					'type'     => __( 'Unauthenticated Remote Code Execution', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2020-25213',
@@ -441,8 +456,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// WP GDPR Compliance — Privilege Escalation (unauthenticated)
-			'wp-gdpr-compliance' => array(
+			// WP GDPR Compliance — Privilege Escalation (unauthenticated).
+			'wp-gdpr-compliance'                  => array(
 				array(
 					'type'     => __( 'Unauthenticated Privilege Escalation', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2018-19207',
@@ -451,8 +466,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// ThemeGrill Demo Importer — Unauthenticated DB Wipe
-			'themegrill-demo-importer' => array(
+			// ThemeGrill Demo Importer — Unauthenticated DB Wipe.
+			'themegrill-demo-importer'            => array(
 				array(
 					'type'     => __( 'Unauthenticated Database Reset / Admin Takeover', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2020-8772',
@@ -461,8 +476,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// Ninja Forms — Unauthenticated Code Injection
-			'ninja-forms' => array(
+			// Ninja Forms — Unauthenticated Code Injection.
+			'ninja-forms'                         => array(
 				array(
 					'type'     => __( 'Unauthenticated Code Injection', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2022-34867',
@@ -471,8 +486,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// WPForms — Insecure Direct Object Reference (subscriber+)
-			'wpforms-lite' => array(
+			// WPForms — Insecure Direct Object Reference (subscriber+).
+			'wpforms-lite'                        => array(
 				array(
 					'type'     => __( 'Insecure Direct Object Reference', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2023-2732',
@@ -481,8 +496,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// All-in-One WP Migration — Unauthenticated Sensitive Data Exposure
-			'all-in-one-wp-migration' => array(
+			// All-in-One WP Migration — Unauthenticated Sensitive Data Exposure.
+			'all-in-one-wp-migration'             => array(
 				array(
 					'type'     => __( 'Unauthenticated Sensitive Data Exposure', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2023-40004',
@@ -491,8 +506,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// Yoast SEO — Stored XSS (contributor+)
-			'wordpress-seo' => array(
+			// Yoast SEO — Stored XSS (contributor+).
+			'wordpress-seo'                       => array(
 				array(
 					'type'     => __( 'Stored Cross-Site Scripting (contributor+)', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2023-1999',
@@ -501,8 +516,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// WP Fastest Cache — Unauthenticated SQL Injection
-			'wp-fastest-cache' => array(
+			// WP Fastest Cache — Unauthenticated SQL Injection.
+			'wp-fastest-cache'                    => array(
 				array(
 					'type'     => __( 'Unauthenticated SQL Injection', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2023-6063',
@@ -511,7 +526,7 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// Essential Addons for Elementor — Unauthenticated Privilege Escalation
+			// Essential Addons for Elementor — Unauthenticated Privilege Escalation.
 			'essential-addons-for-elementor-lite' => array(
 				array(
 					'type'     => __( 'Unauthenticated Privilege Escalation', 'shieldscope-site-security-scanner' ),
@@ -521,8 +536,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// Advanced Custom Fields — Reflected XSS (subscriber+)
-			'advanced-custom-fields' => array(
+			// Advanced Custom Fields — Reflected XSS (subscriber+).
+			'advanced-custom-fields'              => array(
 				array(
 					'type'     => __( 'Reflected Cross-Site Scripting (subscriber+)', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2023-30777',
@@ -530,7 +545,7 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 					'severity' => ShieldScope_Logger::SEVERITY_HIGH,
 				),
 			),
-			'advanced-custom-fields-pro' => array(
+			'advanced-custom-fields-pro'          => array(
 				array(
 					'type'     => __( 'Reflected Cross-Site Scripting (subscriber+)', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2023-30777',
@@ -539,8 +554,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// Jetpack — Multiple vulnerabilities (various versions)
-			'jetpack' => array(
+			// Jetpack — Multiple vulnerabilities (various versions).
+			'jetpack'                             => array(
 				array(
 					'type'     => __( 'Stored XSS / Content Injection', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2023-2996',
@@ -549,8 +564,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// Download Manager — Unauthenticated Sensitive Data Exposure
-			'download-manager' => array(
+			// Download Manager — Unauthenticated Sensitive Data Exposure.
+			'download-manager'                    => array(
 				array(
 					'type'     => __( 'Unauthenticated Sensitive Data Exposure', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2021-3553',
@@ -559,8 +574,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// WP Statistics — SQL Injection (subscriber+)
-			'wp-statistics' => array(
+			// WP Statistics — SQL Injection (subscriber+).
+			'wp-statistics'                       => array(
 				array(
 					'type'     => __( 'SQL Injection (subscriber+)', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2022-25148',
@@ -569,8 +584,8 @@ class ShieldScope_Check_Vuln_DB extends ShieldScope_Check_Base {
 				),
 			),
 
-			// BackWPup — Unauthenticated SSRF / Data Disclosure
-			'backwpup' => array(
+			// BackWPup — Unauthenticated SSRF / Data Disclosure.
+			'backwpup'                            => array(
 				array(
 					'type'     => __( 'Unauthenticated Directory Traversal', 'shieldscope-site-security-scanner' ),
 					'cve'      => 'CVE-2022-0432',

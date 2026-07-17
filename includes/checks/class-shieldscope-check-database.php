@@ -55,7 +55,10 @@ class ShieldScope_Check_Database extends ShieldScope_Check_Base {
 				$this->check_suspicious_options();
 				break;
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -64,11 +67,11 @@ class ShieldScope_Check_Database extends ShieldScope_Check_Base {
 	 * @return void
 	 */
 	private function check_unknown_admins() {
-		$since   = gmdate( 'Y-m-d H:i:s', time() - ( 7 * DAY_IN_SECONDS ) );
-		$recent  = get_users(
+		$since  = gmdate( 'Y-m-d H:i:s', time() - ( 7 * DAY_IN_SECONDS ) );
+		$recent = get_users(
 			array(
-				'role'     => 'administrator',
-				'number'   => 20,
+				'role'       => 'administrator',
+				'number'     => 20,
 				'date_query' => array(
 					array(
 						'after' => $since,

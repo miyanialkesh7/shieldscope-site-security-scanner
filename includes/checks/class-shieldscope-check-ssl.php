@@ -26,17 +26,29 @@ defined( 'ABSPATH' ) || exit;
  */
 class ShieldScope_Check_SSL extends ShieldScope_Check_Base {
 
-	/** @return string */
+	/**
+	 * ID.
+	 *
+	 * @return string
+	 */
 	public function get_id() {
 		return 'ssl';
 	}
 
-	/** @return string */
+	/**
+	 * Label.
+	 *
+	 * @return string
+	 */
 	public function get_label() {
 		return __( 'SSL / TLS', 'shieldscope-site-security-scanner' );
 	}
 
-	/** @return array */
+	/**
+	 * Steps.
+	 *
+	 * @return array
+	 */
 	public function get_steps() {
 		return array( 'cert_expiry', 'tls_version', 'mixed_content' );
 	}
@@ -60,7 +72,10 @@ class ShieldScope_Check_SSL extends ShieldScope_Check_Base {
 				$this->check_mixed_content();
 				break;
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	// -----------------------------------------------------------------------
@@ -149,10 +164,10 @@ class ShieldScope_Check_SSL extends ShieldScope_Check_Base {
 			return;
 		}
 
-		$expiry    = (int) $cert_info['validTo_time_t'];
-		$now       = time();
-		$days_left = (int) floor( ( $expiry - $now ) / DAY_IN_SECONDS );
-		$cn        = isset( $cert_info['subject']['CN'] ) ? $cert_info['subject']['CN'] : $host;
+		$expiry      = (int) $cert_info['validTo_time_t'];
+		$now         = time();
+		$days_left   = (int) floor( ( $expiry - $now ) / DAY_IN_SECONDS );
+		$cn          = isset( $cert_info['subject']['CN'] ) ? $cert_info['subject']['CN'] : $host;
 		$expiry_date = gmdate( 'Y-m-d', $expiry );
 
 		if ( $days_left < 0 ) {
@@ -167,7 +182,10 @@ class ShieldScope_Check_SSL extends ShieldScope_Check_Base {
 				),
 				__( 'Renew the SSL certificate immediately via your hosting panel or Let\'s Encrypt (certbot renew).', 'shieldscope-site-security-scanner' ),
 				$host,
-				array( 'days_left' => $days_left, 'expiry' => $expiry_date )
+				array(
+					'days_left' => $days_left,
+					'expiry'    => $expiry_date,
+				)
 			);
 			return;
 		}
@@ -195,7 +213,10 @@ class ShieldScope_Check_SSL extends ShieldScope_Check_Base {
 				),
 				'',
 				$host,
-				array( 'days_left' => $days_left, 'expiry' => $expiry_date )
+				array(
+					'days_left' => $days_left,
+					'expiry'    => $expiry_date,
+				)
 			);
 			return;
 		}
@@ -215,7 +236,10 @@ class ShieldScope_Check_SSL extends ShieldScope_Check_Base {
 			),
 			__( 'Renew the certificate before it expires. Let\'s Encrypt certificates can be renewed up to 30 days early without affecting the next cycle.', 'shieldscope-site-security-scanner' ),
 			$host,
-			array( 'days_left' => $days_left, 'expiry' => $expiry_date )
+			array(
+				'days_left' => $days_left,
+				'expiry'    => $expiry_date,
+			)
 		);
 	}
 
@@ -343,11 +367,11 @@ class ShieldScope_Check_SSL extends ShieldScope_Check_Base {
 
 		// Match resource-loading attributes only — not <a href> plain links.
 		// Covered tags: <script src>, <link href>, <img src>, <iframe src>,
-		//               <form action>, <source src>, data-src, data-href.
+		// <form action>, <source src>, data-src, data-href.
 		$pattern = '/\b(?:src|action|data-src|data-href)\s*=\s*["\']http:\/\//i';
 		$count   = preg_match_all( $pattern, $body );
 
-		// Also catch <link rel="stylesheet" href="http://...">
+		// Also catch <link rel="stylesheet" href="http://...">.
 		$link_count = preg_match_all( '/<link\b[^>]*\bhref\s*=\s*["\']http:\/\//i', $body );
 		$count     += (int) $link_count;
 

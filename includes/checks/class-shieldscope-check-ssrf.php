@@ -27,7 +27,7 @@ class ShieldScope_Check_SSRF extends ShieldScope_Check_Base {
 	/**
 	 * Constructor.
 	 *
-	 * @param string       $scan_id Scan ID.
+	 * @param string             $scan_id Scan ID.
 	 * @param ShieldScope_Logger $logger  Logger.
 	 */
 	public function __construct( $scan_id, ShieldScope_Logger $logger ) {
@@ -38,17 +38,29 @@ class ShieldScope_Check_SSRF extends ShieldScope_Check_Base {
 			: 2 * MB_IN_BYTES;
 	}
 
-	/** @return string */
+	/**
+	 * ID.
+	 *
+	 * @return string
+	 */
 	public function get_id() {
 		return 'ssrf';
 	}
 
-	/** @return string */
+	/**
+	 * Label.
+	 *
+	 * @return string
+	 */
 	public function get_label() {
 		return __( 'Server-Side Request Forgery (SSRF)', 'shieldscope-site-security-scanner' );
 	}
 
-	/** @return array */
+	/**
+	 * Steps.
+	 *
+	 * @return array
+	 */
 	public function get_steps() {
 		return array( 'scan_plugins', 'scan_themes', 'wp_features' );
 	}
@@ -70,7 +82,10 @@ class ShieldScope_Check_SSRF extends ShieldScope_Check_Base {
 		if ( 'wp_features' === $step ) {
 			$this->check_wp_ssrf_features();
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -82,10 +97,16 @@ class ShieldScope_Check_SSRF extends ShieldScope_Check_Base {
 	 */
 	private function scan_tree( $root, array $cursor ) {
 		if ( ! is_dir( $root ) ) {
-			return array( 'continue' => false, 'cursor' => array() );
+			return array(
+				'continue' => false,
+				'cursor'   => array(),
+			);
 		}
 		if ( empty( $cursor ) ) {
-			$cursor = array( 'queue' => array( $root ), 'checked' => 0 );
+			$cursor = array(
+				'queue'   => array( $root ),
+				'checked' => 0,
+			);
 		}
 
 		$files_per_call = 25;
@@ -97,7 +118,7 @@ class ShieldScope_Check_SSRF extends ShieldScope_Check_Base {
 			if ( false === $handle ) {
 				continue;
 			}
-			while ( false !== ( $entry = readdir( $handle ) ) && $processed < $files_per_call ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
+			while ( false !== ( $entry = readdir( $handle ) ) && $processed < $files_per_call ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 				if ( '.' === $entry || '..' === $entry ) {
 					continue;
 				}
@@ -112,8 +133,8 @@ class ShieldScope_Check_SSRF extends ShieldScope_Check_Base {
 					$cursor['queue'][] = $full;
 				} elseif ( preg_match( '/\.php$/i', $entry ) ) {
 					$this->scan_file( $full );
-					$processed++;
-					$cursor['checked']++;
+					++$processed;
+					++$cursor['checked'];
 				}
 			}
 			closedir( $handle );

@@ -33,7 +33,7 @@ abstract class ShieldScope_Check_Base {
 	/**
 	 * Constructor.
 	 *
-	 * @param string       $scan_id Current scan ID.
+	 * @param string             $scan_id Current scan ID.
 	 * @param ShieldScope_Logger $logger  Logger instance.
 	 */
 	public function __construct( $scan_id, ShieldScope_Logger $logger ) {

@@ -26,7 +26,7 @@ class ShieldScope_Check_Access_Control extends ShieldScope_Check_Base {
 	/**
 	 * Constructor.
 	 *
-	 * @param string       $scan_id Scan ID.
+	 * @param string             $scan_id Scan ID.
 	 * @param ShieldScope_Logger $logger  Logger.
 	 */
 	public function __construct( $scan_id, ShieldScope_Logger $logger ) {
@@ -37,17 +37,29 @@ class ShieldScope_Check_Access_Control extends ShieldScope_Check_Base {
 			: 2 * MB_IN_BYTES;
 	}
 
-	/** @return string */
+	/**
+	 * ID.
+	 *
+	 * @return string
+	 */
 	public function get_id() {
 		return 'access_control';
 	}
 
-	/** @return string */
+	/**
+	 * Label.
+	 *
+	 * @return string
+	 */
 	public function get_label() {
 		return __( 'Access Control', 'shieldscope-site-security-scanner' );
 	}
 
-	/** @return array */
+	/**
+	 * Steps.
+	 *
+	 * @return array
+	 */
 	public function get_steps() {
 		return array(
 			'rest_write',
@@ -86,7 +98,10 @@ class ShieldScope_Check_Access_Control extends ShieldScope_Check_Base {
 			case 'scan_plugins':
 				return $this->scan_plugins_for_auth( $cursor );
 		}
-		return array( 'continue' => false, 'cursor' => array() );
+		return array(
+			'continue' => false,
+			'cursor'   => array(),
+		);
 	}
 
 	/**
@@ -368,9 +383,9 @@ class ShieldScope_Check_Access_Control extends ShieldScope_Check_Base {
 				'redirection' => 5,
 				'sslverify'   => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,
 				'body'        => array(
-					'log'       => $username,
-					'pwd'       => $fake_password,
-					'wp-submit' => 'Log In',
+					'log'        => $username,
+					'pwd'        => $fake_password,
+					'wp-submit'  => 'Log In',
 					'testcookie' => '1',
 				),
 				'cookies'     => array(
@@ -394,9 +409,9 @@ class ShieldScope_Check_Access_Control extends ShieldScope_Check_Base {
 		}
 
 		// WordPress default strings that confirm the username exists:
-		//   "The password you entered for the username <b>xxx</b> is incorrect."
-		//   "incorrect password" (some translations)
-		//   "Error: The password you entered"
+		// "The password you entered for the username <b>xxx</b> is incorrect."
+		// "incorrect password" (some translations)
+		// "Error: The password you entered".
 		$username_confirmed = (
 			false !== stripos( $body, 'incorrect password' ) ||
 			false !== stripos( $body, 'the password you entered' ) ||
@@ -429,10 +444,16 @@ class ShieldScope_Check_Access_Control extends ShieldScope_Check_Base {
 	private function scan_plugins_for_auth( array $cursor ) {
 		$root = SHIELDSCOPE_WP_PLUGINS_DIR;
 		if ( ! is_dir( $root ) ) {
-			return array( 'continue' => false, 'cursor' => array() );
+			return array(
+				'continue' => false,
+				'cursor'   => array(),
+			);
 		}
 		if ( empty( $cursor ) ) {
-			$cursor = array( 'queue' => array( $root ), 'checked' => 0 );
+			$cursor = array(
+				'queue'   => array( $root ),
+				'checked' => 0,
+			);
 		}
 
 		$files_per_call = 25;
@@ -444,7 +465,7 @@ class ShieldScope_Check_Access_Control extends ShieldScope_Check_Base {
 			if ( false === $handle ) {
 				continue;
 			}
-			while ( false !== ( $entry = readdir( $handle ) ) && $processed < $files_per_call ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
+			while ( false !== ( $entry = readdir( $handle ) ) && $processed < $files_per_call ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 				if ( '.' === $entry || '..' === $entry ) {
 					continue;
 				}
@@ -459,8 +480,8 @@ class ShieldScope_Check_Access_Control extends ShieldScope_Check_Base {
 					$cursor['queue'][] = $full;
 				} elseif ( preg_match( '/\.php$/i', $entry ) ) {
 					$this->scan_file_for_auth( $full );
-					$processed++;
-					$cursor['checked']++;
+					++$processed;
+					++$cursor['checked'];
 				}
 			}
 			closedir( $handle );
@@ -543,7 +564,7 @@ class ShieldScope_Check_Access_Control extends ShieldScope_Check_Base {
 		}
 
 		// Admin menu registration without a visible capability check in the callback.
-		if ( preg_match( "/add_(?:menu|submenu)_page\s*\(/i", $contents ) ) {
+		if ( preg_match( '/add_(?:menu|submenu)_page\s*\(/i', $contents ) ) {
 			if ( ! preg_match( '/current_user_can\s*\(/i', $contents ) ) {
 				$this->finding(
 					ShieldScope_Logger::SEVERITY_MEDIUM,
