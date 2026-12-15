@@ -3,7 +3,7 @@
     "plugins": {
         "akismet": {
             "version": "5.7.2",
-            "sha256": "e76d9ad61b95fb36c99b580e23c23e16a2cf9fd8483baa16d756d47f1994126d"
+            "sha256": "a098f4edb7fd303f45fd52a4e21c3065eb2ceba76c75481fa6396b89be48b613"
         },
         "classic-editor": {
             "version": "1.7.0",
